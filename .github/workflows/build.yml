@@ -45,8 +45,13 @@ jobs:
       - name: assimp.dll via vcpkg
         shell: pwsh
         run: |
-          vcpkg install assimp:x64-windows
-          $dll = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/assimp*.dll" | Select-Object -First 1
+          $vcpkg = Join-Path $env:VCPKG_INSTALLATION_ROOT "vcpkg.exe"
+          & $vcpkg install assimp:x64-windows --triplet x64-windows
+          $dll = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/assimp*.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $dll) {
+            Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin" | Select-Object -First 40 | ForEach-Object { Write-Host $_.Name }
+            throw "assimp dll not found after vcpkg install"
+          }
           Write-Host "assimp dll: $($dll.FullName)"
           "ASSIMP_DLL=$($dll.FullName)" | Out-File -Append $env:GITHUB_ENV
       - name: build exe
