@@ -35,6 +35,25 @@ def run_smoke(out_dir: Path = Path(tempfile.gettempdir()) / "sm-stacker-smoke") 
         app.update()
         time.sleep(0.01)
 
+    from . import geometry
+    try:
+        import sys as _sys
+        import numpy as _np
+        print(f"python {_sys.version.split()[0]}, numpy {_np.__version__}")
+    except Exception:
+        pass
+    try:
+        import pyassimp
+        import pyassimp.helper as _ph
+        print("pyassimp OK; dirs:", _ph.additional_dirs[:6])
+        _gdir = app.loader.game_dir
+        _fbx = next((_gdir / "Data/Objects/Mesh/interactive").glob("*.fbx"), None)
+        if _fbx:
+            with pyassimp.load(str(_fbx), processing=geometry.ASSIMP_GAME_FLAGS) as _sc:
+                print(f"assimp direct: {_fbx.name} → meshes={len(_sc.meshes)}")
+    except Exception as _e:
+        print("assimp direct FAILED:", repr(_e))
+
     total = len(app.loader.items)
     lift = sum(1 for i in app.loader.items.values() if i["liftable"] and "survival" in i["modes"])
     print(f"предметов: {total}, копипаста в выживании: {lift}")
