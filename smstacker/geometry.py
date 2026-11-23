@@ -111,6 +111,28 @@ def _fbx_nodes(data, pos, end, wide=False):
 ASSIMP_GAME_FLAGS = 0x1000 | 0x800 | 0x20 | 0x8 | 0x1 | 0x600000
 
 
+def _ensure_distutils_shim():
+    """Python 3.12+ удалил distutils, а pyassimp его импортирует (anaconda-детект)."""
+    import sys
+    import types
+    try:
+        import distutils.sysconfig  # noqa: F401
+        return
+    except Exception:
+        pass
+    try:
+        import sysconfig
+
+        pkg = types.ModuleType("distutils")
+        cfg = types.ModuleType("distutils.sysconfig")
+        cfg.get_python_lib = lambda *args, **kwargs: sysconfig.get_paths().get("purelib", sys.prefix)
+        pkg.sysconfig = cfg
+        sys.modules.setdefault("distutils", pkg)
+        sys.modules["distutils.sysconfig"] = cfg
+    except Exception:
+        pass
+
+
 def _ensure_assimp_search_path():
     """Добавляет папку приложения в путь поиска libassimp (для собранных билдов)."""
     import os
@@ -139,6 +161,7 @@ def _ensure_assimp_search_path():
 
 def _parse_fbx_submeshes(fbx_path: Path):
     """Самеши FBX через libassimp: [{'name','verts','faces','uvs','norms'}, ...]."""
+    _ensure_distutils_shim()
     _ensure_assimp_search_path()
     try:
         import pyassimp
