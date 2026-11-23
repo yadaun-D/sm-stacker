@@ -42,16 +42,16 @@ jobs:
           python-version: "3.12"
       - name: deps
         run: pip install pillow moderngl pyassimp numpy nuitka
-      - name: assimp.dll via vcpkg
+      - name: build assimp.dll
         shell: pwsh
         run: |
-          $vcpkg = Join-Path $env:VCPKG_INSTALLATION_ROOT "vcpkg.exe"
-          & $vcpkg install assimp:x64-windows --triplet x64-windows
-          $dll = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/assimp*.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $dll) {
-            Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin" | Select-Object -First 40 | ForEach-Object { Write-Host $_.Name }
-            throw "assimp dll not found after vcpkg install"
-          }
+          git clone --depth 1 --branch v5.4.3 https://github.com/assimp/assimp.git assimp-src
+          cmake -S assimp-src -B assimp-build `
+            -DASSIMP_BUILD_TESTS=OFF -DASSIMP_BUILD_ASSIMP_TOOLS=OFF `
+            -DASSIMP_BUILD_SAMPLES=OFF -DASSIMP_BUILD_ZLIB=ON `
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build assimp-build --config Release --parallel
+          $dll = Get-ChildItem assimp-build/bin/Release/assimp*.dll | Select-Object -First 1
           Write-Host "assimp dll: $($dll.FullName)"
           "ASSIMP_DLL=$($dll.FullName)" | Out-File -Append $env:GITHUB_ENV
       - name: build exe
