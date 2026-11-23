@@ -84,8 +84,8 @@ jobs:
           path: artifacts/windows
       - name: pack
         run: |
-          tar -czf sm-stacker-linux-x86_64.tar.gz -C artifacts/linux run.dist
-          zip -qr sm-stacker-windows-x64.zip artifacts/windows/run.dist
+          tar -czf sm-stacker-linux-x86_64.tar.gz -C artifacts/linux .
+          cd artifacts/windows && zip -qr "$GITHUB_WORKSPACE/sm-stacker-windows-x64.zip" . && cd "$GITHUB_WORKSPACE"
       - uses: softprops/action-gh-release@v2
         with:
           files: |
