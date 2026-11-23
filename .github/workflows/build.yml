@@ -18,12 +18,12 @@ jobs:
           pip install pillow moderngl pyassimp numpy nuitka
       - name: build
         run: |
-          python -m nuitka --standalone --enable-plugin=tk-inter \
+          python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inter \
             --include-package=moderngl --include-package=glcontext \
             --include-package=pyassimp --include-package=numpy \
             --include-data-file=/usr/lib/x86_64-linux-gnu/libassimp.so.5=libassimp.so.5 \
             --output-dir=dist run.py || \
-          python -m nuitka --standalone --enable-plugin=tk-inter \
+          python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inter \
             --include-package=moderngl --include-package=glcontext \
             --include-package=pyassimp --include-package=numpy \
             --include-data-file=/usr/lib/x86_64-linux-gnu/libassimp.so.6=libassimp.so.6 \
@@ -57,7 +57,7 @@ jobs:
       - name: build exe
         shell: pwsh
         run: |
-          python -m nuitka --standalone --enable-plugin=tk-inter --windows-console-mode=disable `
+          python -m nuitka --standalone --assume-yes-for-downloads --enable-plugin=tk-inter --windows-console-mode=disable `
             --include-package=moderngl --include-package=glcontext `
             --include-package=pyassimp --include-package=numpy `
             "--include-data-file=$env:ASSIMP_DLL=assimp.dll" `
