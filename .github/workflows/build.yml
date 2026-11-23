@@ -15,7 +15,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-tk patchelf cmake
-          pip install pillow moderngl pyassimp numpy nuitka
+          pip install "pillow>=10" "moderngl>=5.10" "pyassimp==5.2.5" "numpy>=1.26,<3" nuitka
       - name: build assimp
         run: |
           git clone --depth 1 --branch v5.4.3 https://github.com/assimp/assimp.git assimp-src

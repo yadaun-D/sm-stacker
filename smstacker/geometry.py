@@ -142,7 +142,10 @@ def _parse_fbx_submeshes(fbx_path: Path):
     _ensure_assimp_search_path()
     try:
         import pyassimp
-    except ImportError:
+    except Exception:
+        if os.environ.get("SM_DEBUG"):
+            import traceback
+            traceback.print_exc()
         return []
     try:
         with pyassimp.load(str(fbx_path), processing=ASSIMP_GAME_FLAGS) as scene:
@@ -210,6 +213,9 @@ def _parse_fbx_submeshes(fbx_path: Path):
                     part["norms"] = [part["norms"][i] for i in keep]
             return [p for p in parts if p["faces"]]
     except Exception:
+        if os.environ.get("SM_DEBUG"):
+            import traceback
+            traceback.print_exc()
         return []
 
 
