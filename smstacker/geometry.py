@@ -116,9 +116,8 @@ def _ensure_assimp_search_path():
     import os
     import sys
     try:
-        if getattr(sys, "frozen", False):
-            base = os.path.dirname(os.path.abspath(sys.executable))
-        else:
+        base = os.path.dirname(os.path.abspath(sys.argv[0]))
+        if not (base and os.path.isdir(base)):
             base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         candidates = [base, os.path.join(base, "lib"), os.getcwd()]
         sep = os.pathsep
