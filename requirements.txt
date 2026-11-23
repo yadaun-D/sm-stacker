@@ -1,0 +1,8 @@
+# Обязательно
+Pillow>=10.0
+
+# GPU 3D-превью (без него — канвас-фолбэк)
+moderngl>=5.10
+
+# Точные UV как в движке (нужна системная libassimp: pacman -S assimp / apt install libassimp-dev)
+pyassimp>=5.2

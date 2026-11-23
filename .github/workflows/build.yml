@@ -1,0 +1,63 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk libassimp-dev patchelf
+          pip install pillow moderngl pyassimp numpy nuitka
+      - name: build
+        run: |
+          python -m nuitka --standalone --enable-plugin=tk-inter \
+            --include-package=moderngl --include-package=glcontext \
+            --include-package=pyassimp --include-package=numpy \
+            --include-data-file=/usr/lib/x86_64-linux-gnu/libassimp.so.5=libassimp.so.5 \
+            --output-dir=dist run.py || \
+          python -m nuitka --standalone --enable-plugin=tk-inter \
+            --include-package=moderngl --include-package=glcontext \
+            --include-package=pyassimp --include-package=numpy \
+            --include-data-file=/usr/lib/x86_64-linux-gnu/libassimp.so.6=libassimp.so.6 \
+            --output-dir=dist run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sm-stacker-linux
+          path: dist/run.dist
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: deps
+        run: pip install pillow moderngl pyassimp numpy nuitka
+      - name: assimp.dll via vcpkg
+        shell: pwsh
+        run: |
+          vcpkg install assimp:x64-windows
+          $dll = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows/bin/assimp*.dll" | Select-Object -First 1
+          Write-Host "assimp dll: $($dll.FullName)"
+          "ASSIMP_DLL=$($dll.FullName)" | Out-File -Append $env:GITHUB_ENV
+      - name: build exe
+        shell: pwsh
+        run: |
+          python -m nuitka --standalone --enable-plugin=tk-inter --windows-console-mode=disable `
+            --include-package=moderngl --include-package=glcontext `
+            --include-package=pyassimp --include-package=numpy `
+            "--include-data-file=$env:ASSIMP_DLL=assimp.dll" `
+            --output-dir=dist run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sm-stacker-windows
+          path: dist/run.dist
